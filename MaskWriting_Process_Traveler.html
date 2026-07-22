@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mask Writing — DWL200 — Process Traveler</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+:root {
+  --bg:           #f4f2ee;
+  --surface:      #ffffff;
+  --border:       #d8d4cc;
+  --text:         #1a1814;
+  --text-muted:   #6b6560;
+  --text-subtle:  #9b948c;
+
+  --software-bg:   #eef2fb;  --software-accent: #3a5fa0;  --software-light: #bfd0f0;
+  --write-bg:      #f2eefb;  --write-accent:    #6d3aad;  --write-light:    #d4b8ed;
+  --develop-bg:    #edfaf4;  --develop-accent:  #1a7a4e;  --develop-light:  #b8e8cf;
+  --etch-bg:       #fef7ec;  --etch-accent:     #c47a1a;  --etch-light:     #f0d9a0;
+  --clean-bg:      #edf8fa;  --clean-accent:    #1a7a8a;  --clean-light:    #b8dfe8;
+  --inspect-bg:    #eef2fb;  --inspect-accent:  #1e4fa0;  --inspect-light:  #bfd0f0;
+
+  --optional-bg: #f8f6f0;
+  --optional-border: #c0b898;
+  --radius: 6px;
+  --shadow: 0 2px 8px rgba(0,0,0,0.08);
+  --shadow-lg: 0 4px 20px rgba(0,0,0,0.12);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; scroll-behavior: smooth; }
+body { font-family: 'IBM Plex Sans', sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+
+@media print {
+  body { background: white; font-size: 10pt; }
+  .no-print, .sidebar, .tab-bar { display: none !important; }
+  .main-content { margin: 0 !important; }
+  .step-card { break-inside: avoid; box-shadow: none; border: 1px solid #ccc; }
+  details .step-body { display: block !important; }
+  details summary::after { content: ''; }
+  .data-entry-field { border: 1px solid #999 !important; background: white !important; }
+  .cover-page { page-break-after: always; }
+  .process-section { page-break-before: always; }
+  .process-section:first-of-type { page-break-before: auto; }
+  a[href]::after { content: ''; }
+}
+
+/* ── LAYOUT ── */
+.app-wrapper { display: flex; min-height: 100vh; }
+.sidebar { display: none; }
+.sidebar-brand { padding: 20px 18px 16px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.sidebar-brand .lab-name { font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.5); }
+.sidebar-brand h1 { font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 1.05rem; font-weight: 700; line-height: 1.25; color: #fff; margin-top: 4px; }
+.sidebar-brand .rev { font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem; color: rgba(255,255,255,0.4); margin-top: 6px; }
+.sidebar-progress { padding: 12px 18px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.progress-label { font-size: 0.65rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.4); margin-bottom: 6px; }
+.progress-bar-outer { background: rgba(255,255,255,0.12); border-radius: 3px; height: 5px; overflow: hidden; }
+.progress-bar-inner { height: 100%; background: #4dc9a0; border-radius: 3px; transition: width 0.4s ease; width: 0%; }
+.progress-count { font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem; color: rgba(255,255,255,0.4); margin-top: 4px; }
+.sidebar-nav { flex: 1; padding: 8px 0 20px; overflow-y: auto; }
+.nav-group-label { font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: rgba(255,255,255,0.3); padding: 12px 18px 4px; }
+.nav-item { display: flex; align-items: center; gap: 8px; padding: 7px 18px; cursor: pointer; transition: background 0.15s; text-decoration: none; color: rgba(255,255,255,0.7); font-size: 0.8rem; line-height: 1.3; }
+.nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+.nav-item.active { background: rgba(255,255,255,0.12); color: #fff; }
+.nav-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.nav-check { width: 8px; height: 8px; border-radius: 50%; background: #4dc9a0; flex-shrink: 0; display: none; }
+.nav-item.completed .nav-dot { display: none; }
+.nav-item.completed .nav-check { display: block; }
+.nav-item.completed { color: rgba(255,255,255,0.45); }
+.main-content { margin-left: 0; flex: 1; min-width: 0; }
+
+/* ── COVER PAGE ── */
+.cover-page {
+  padding: 36px 48px 36px; min-height: auto; display: flex; flex-direction: column;
+  align-items: flex-start; background: var(--text); color: white; position: relative; overflow: hidden;
+}
+.cover-page::before {
+  content: ''; position: absolute; top: -100px; right: -100px; width: 500px; height: 500px;
+  border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.04) 0%, transparent 70%); pointer-events: none;
+}
+.cover-grid {
+  position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px; pointer-events: none;
+}
+.cover-content {
+  position: relative; z-index: 1; max-width: 1160px; width: 100%;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center;
+}
+.cover-left { min-width: 0; }
+.cover-right { min-width: 0; }
+.cover-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 620px) { .cover-cards { grid-template-columns: 1fr; } }
+.cover-card { background: rgba(255,255,255,0.06); border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); padding: 18px; }
+.cover-card-title { font-family: 'IBM Plex Mono', monospace; font-size: 0.63rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: rgba(255,255,255,0.38); margin-bottom: 12px; }
+.cflow-list { display: flex; flex-direction: column; gap: 2px; }
+.cflow-connector { width: 2px; height: 5px; background: rgba(255,255,255,0.1); margin-left: calc(20px + 8px + 4px); }
+.cflow-item { display: flex; align-items: center; gap: 8px; padding: 5px 7px; border-radius: 6px; border: 1px solid transparent; text-decoration: none; transition: opacity 0.15s; }
+.cflow-item:hover { opacity: 0.8; }
+.cflow-num { font-family: 'IBM Plex Mono', monospace; font-size: 0.58rem; font-weight: 600; color: rgba(255,255,255,0.32); width: 20px; flex-shrink: 0; }
+.cflow-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.cflow-name { font-size: 0.79rem; font-weight: 500; flex: 1; color: rgba(255,255,255,0.82); }
+.cflow-tag { font-family: 'IBM Plex Mono', monospace; font-size: 0.57rem; font-weight: 700; padding: 2px 5px; border-radius: 3px; letter-spacing: 0.03em; }
+.cequip-list { display: flex; flex-direction: column; gap: 8px; }
+.cequip-item { display: flex; gap: 8px; align-items: flex-start; }
+.cequip-icon { width: 24px; height: 24px; border-radius: 5px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.7rem; }
+.cequip-label { font-size: 0.81rem; font-weight: 600; color: rgba(255,255,255,0.82); line-height: 1.3; }
+.cequip-spec { font-size: 0.73rem; color: rgba(255,255,255,0.42); line-height: 1.35; }
+
+.cover-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.reservation-btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; background: rgba(77,201,160,0.15); border: 1px solid rgba(77,201,160,0.5); border-radius: 6px; color: #4dc9a0; text-decoration: none; font-size: 0.85rem; font-weight: 600; transition: background 0.2s, border-color 0.2s; }
+.reservation-btn:hover { background: rgba(77,201,160,0.25); border-color: #4dc9a0; }
+.reservation-btn svg { flex-shrink: 0; }
+.start-btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; color: #fff; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+.start-btn:hover { background: rgba(255,255,255,0.2); }
+.persistence-note { margin-top: 14px; font-size: 0.72rem; color: rgba(255,255,255,0.4); display: flex; align-items: flex-start; gap: 6px; line-height: 1.4; }
+.persistence-note svg { flex-shrink: 0; margin-top: 1px; }
+.qr-block { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.qr-label { font-family: 'IBM Plex Mono', monospace; font-size: 0.58rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.35); text-align: center; }
+#qr-canvas { border-radius: 4px; }
+@media print { .qr-block { display: flex !important; } #qr-canvas { width: 90px !important; height: 90px !important; } }
+
+.cover-eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 20px; }
+.cover-title { font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 2.6rem; font-weight: 700; line-height: 1.0; letter-spacing: -0.02em; margin-bottom: 12px; }
+.cover-title span { display: block; color: rgba(255,255,255,0.35); font-size: 1.4rem; }
+.cover-subtitle { font-size: 1.05rem; color: rgba(255,255,255,0.6); margin-bottom: 40px; font-weight: 300; max-width: 480px; }
+.cover-meta { display: flex; flex-wrap: wrap; gap: 20px; margin-bottom: 24px; }
+.cover-meta-item { display: flex; flex-direction: column; gap: 3px; }
+.cover-meta-label { font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.3); }
+.cover-meta-value { font-size: 0.9rem; color: rgba(255,255,255,0.8); font-weight: 500; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; }
+.legend-item { display: flex; align-items: center; gap: 7px; font-size: 0.75rem; color: rgba(255,255,255,0.6); }
+.legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+/* ── PROCESS SECTIONS ── */
+.process-section { padding: 40px 48px 48px; border-bottom: 2px solid var(--border); }
+.process-header { display: flex; align-items: flex-start; gap: 20px; margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+.process-number { font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; padding: 4px 10px; border-radius: 3px; flex-shrink: 0; margin-top: 3px; }
+.process-title-group { flex: 1; }
+.process-title { font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 1.6rem; font-weight: 700; line-height: 1.1; margin-bottom: 4px; }
+.process-meta { font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem; color: var(--text-subtle); display: flex; gap: 16px; flex-wrap: wrap; }
+.process-completion { text-align: right; flex-shrink: 0; }
+.process-completion .mini-progress { width: 80px; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; margin-bottom: 4px; }
+.process-completion .mini-bar { height: 100%; border-radius: 2px; transition: width 0.3s ease; width: 0%; }
+.process-completion .mini-count { font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem; color: var(--text-subtle); }
+.step-group { margin-bottom: 24px; }
+.step-group-label { font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; padding: 6px 0 6px 12px; border-left: 3px solid var(--border); }
+
+/* ── STEP CARDS ── */
+.step-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 8px; overflow: hidden; transition: box-shadow 0.2s; }
+.step-card:hover { box-shadow: var(--shadow); }
+.step-card.completed { opacity: 0.65; }
+.step-card.completed .step-title { text-decoration: line-through; color: var(--text-muted); }
+.step-card.optional { background: var(--optional-bg); border-color: var(--optional-border); border-style: dashed; }
+.step-main { display: flex; align-items: flex-start; gap: 0; padding: 0; }
+.step-type-bar { width: 4px; align-self: stretch; flex-shrink: 0; border-radius: var(--radius) 0 0 var(--radius); }
+.step-checkbox-wrap { padding: 14px 12px 14px 14px; display: flex; align-items: center; flex-shrink: 0; }
+.step-checkbox { width: 18px; height: 18px; border: 2px solid var(--border); border-radius: 3px; cursor: pointer; appearance: none; -webkit-appearance: none; background: white; transition: all 0.15s; flex-shrink: 0; position: relative; }
+.step-checkbox:checked { background: #2a9d70; border-color: #2a9d70; }
+.step-checkbox:checked::after { content: '✓'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: white; font-size: 11px; font-weight: 700; line-height: 1; }
+.step-num { font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem; font-weight: 600; color: var(--text-subtle); padding: 14px 0; width: 22px; flex-shrink: 0; text-align: right; }
+.step-content-wrap { flex: 1; min-width: 0; padding: 0 14px 0 10px; }
+.step-details { cursor: default; }
+.step-summary { display: flex; align-items: center; gap: 10px; padding: 12px 0; cursor: pointer; list-style: none; user-select: none; }
+.step-summary::-webkit-details-marker { display: none; }
+.step-title-wrap { flex: 1; min-width: 0; }
+.step-title { font-size: 0.9rem; font-weight: 600; color: var(--text); line-height: 1.3; }
+.step-quick-params { font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; }
+.step-badges { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+.badge { font-family: 'IBM Plex Mono', monospace; font-size: 0.58rem; font-weight: 600; letter-spacing: 0.05em; padding: 2px 7px; border-radius: 2px; text-transform: uppercase; white-space: nowrap; }
+.badge-optional { background: #e8e0cc; color: #7a6830; }
+.badge-critical { background: #fde0e0; color: #b82020; }
+.step-expand-icon { font-size: 0.7rem; color: var(--text-subtle); transition: transform 0.2s; flex-shrink: 0; }
+details[open] .step-expand-icon { transform: rotate(180deg); }
+.step-body { padding: 0 0 14px; border-top: 1px solid rgba(0,0,0,0.06); margin-top: 2px; }
+.step-info-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; padding-top: 12px; }
+.info-chip { display: flex; flex-direction: column; gap: 2px; }
+.info-chip-label { font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-subtle); }
+.info-chip-value { font-size: 0.82rem; color: var(--text); font-weight: 500; }
+.step-detail-text { margin-top: 10px; font-size: 0.82rem; color: var(--text-muted); line-height: 1.6; padding: 10px 12px; background: var(--bg); border-radius: 4px; border-left: 3px solid var(--border); white-space: pre-line; }
+.step-detail-list { margin-top: 10px; font-size: 0.82rem; color: var(--text-muted); line-height: 1.6; padding: 10px 12px 10px 30px; background: var(--bg); border-radius: 4px; border-left: 3px solid var(--border); list-style: disc; }
+.step-detail-list li + li { margin-top: 3px; }
+
+/* ── TIMER ── */
+.step-timer { margin-top: 10px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.timer-btn { font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; font-weight: 600; padding: 6px 14px; border: 1.5px solid currentColor; border-radius: 4px; cursor: pointer; background: transparent; transition: all 0.15s; }
+.timer-btn:hover { filter: brightness(0.9); }
+.timer-btn.start { color: #1a7a5e; }
+.timer-btn.pause { color: #c4620a; }
+.timer-btn.reset { color: var(--text-muted); }
+.timer-display { font-family: 'IBM Plex Mono', monospace; font-size: 1.3rem; font-weight: 600; color: var(--text); letter-spacing: 0.05em; min-width: 70px; }
+.timer-display.running { color: #1a7a5e; }
+.timer-display.done { color: #b82020; }
+
+/* ── DATA ENTRY ── */
+.data-entry-group { margin-top: 10px; }
+.data-entry-label { font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-subtle); margin-bottom: 6px; }
+.data-entry-fields { display: flex; flex-wrap: wrap; gap: 8px; }
+.data-entry-field { font-family: 'IBM Plex Mono', monospace; font-size: 0.8rem; padding: 6px 10px; border: 1.5px solid var(--border); border-radius: 4px; background: var(--bg); color: var(--text); width: 130px; transition: border-color 0.15s; }
+.data-entry-field:focus { outline: none; border-color: #2a9d70; background: white; }
+.data-entry-field::placeholder { color: var(--text-subtle); }
+
+/* ── CALLOUT BOXES ── */
+.callout-box { border-radius: 6px; padding: 10px 13px; margin: 10px 0 4px; display: flex; gap: 10px; align-items: flex-start; font-size: 0.82rem; line-height: 1.5; }
+.callout-box-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+.callout-box-body { flex: 1; }
+.callout-box-title { font-weight: 700; font-size: 0.78rem; margin-bottom: 2px; }
+.callout-box.warn   { background: #fff8e1; border: 1px solid #f59e0b; color: #7d5800; }
+.callout-box.danger { background: #fff0f0; border: 1px solid #ef4444; color: #7f1d1d; }
+.callout-box.note   { background: #eff6ff; border: 1px solid #3b82f6; color: #1e3a6e; }
+
+/* ── SESSION NOTES ── */
+.end-of-day { margin-top: 20px; padding: 14px 16px; background: #fffbf0; border: 1px solid #e8d888; border-radius: var(--radius); display: flex; align-items: center; gap: 10px; }
+.end-of-day-icon { font-size: 1.1rem; }
+.end-of-day-text { font-size: 0.82rem; color: #7a6830; font-weight: 500; }
+.process-notes { margin-top: 20px; }
+.notes-label { font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-subtle); margin-bottom: 6px; }
+.notes-textarea { width: 100%; min-height: 80px; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: var(--radius); font-family: 'IBM Plex Sans', sans-serif; font-size: 0.82rem; color: var(--text); background: var(--surface); resize: vertical; transition: border-color 0.15s; }
+.notes-textarea:focus { outline: none; border-color: #2a9d70; }
+.notes-textarea::placeholder { color: var(--text-subtle); }
+
+/* ── PROCESS TYPE COLORS ── */
+.ptype-software .step-type-bar { background: var(--software-accent); }
+.ptype-software .step-checkbox:checked { background: var(--software-accent) !important; border-color: var(--software-accent) !important; }
+.ptype-software .timer-btn.start { color: var(--software-accent); }
+
+.ptype-write .step-type-bar { background: var(--write-accent); }
+.ptype-write .step-checkbox:checked { background: var(--write-accent) !important; border-color: var(--write-accent) !important; }
+.ptype-write .timer-btn.start { color: var(--write-accent); }
+
+.ptype-develop .step-type-bar { background: var(--develop-accent); }
+.ptype-develop .step-checkbox:checked { background: var(--develop-accent) !important; border-color: var(--develop-accent) !important; }
+.ptype-develop .timer-btn.start { color: var(--develop-accent); }
+
+.ptype-etch .step-type-bar { background: var(--etch-accent); }
+.ptype-etch .step-checkbox:checked { background: var(--etch-accent) !important; border-color: var(--etch-accent) !important; }
+.ptype-etch .timer-btn.start { color: var(--etch-accent); }
+
+.ptype-clean .step-type-bar { background: var(--clean-accent); }
+.ptype-clean .step-checkbox:checked { background: var(--clean-accent) !important; border-color: var(--clean-accent) !important; }
+.ptype-clean .timer-btn.start { color: var(--clean-accent); }
+
+.ptype-inspect .step-type-bar { background: var(--inspect-accent); }
+.ptype-inspect .step-checkbox:checked { background: var(--inspect-accent) !important; border-color: var(--inspect-accent) !important; }
+.ptype-inspect .timer-btn.start { color: var(--inspect-accent); }
+
+/* Process header accent by type */
+.process-section.ptype-software .process-number { background: var(--software-light); color: var(--software-accent); }
+.process-section.ptype-software .mini-bar { background: var(--software-accent); }
+.process-section.ptype-write .process-number { background: var(--write-light); color: var(--write-accent); }
+.process-section.ptype-write .mini-bar { background: var(--write-accent); }
+.process-section.ptype-develop .process-number { background: var(--develop-light); color: var(--develop-accent); }
+.process-section.ptype-develop .mini-bar { background: var(--develop-accent); }
+.process-section.ptype-etch .process-number { background: var(--etch-light); color: var(--etch-accent); }
+.process-section.ptype-etch .mini-bar { background: var(--etch-accent); }
+.process-section.ptype-clean .process-number { background: var(--clean-light); color: var(--clean-accent); }
+.process-section.ptype-clean .mini-bar { background: var(--clean-accent); }
+.process-section.ptype-inspect .process-number { background: var(--inspect-light); color: var(--inspect-accent); }
+.process-section.ptype-inspect .mini-bar { background: var(--inspect-accent); }
+
+/* ── TAB BAR ── */
+.tab-bar { display: flex; position: sticky; top: 0; background: var(--text); z-index: 200; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; border-bottom: 1px solid rgba(255,255,255,0.1); box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
+.tab-bar::-webkit-scrollbar { display: none; }
+.tab-btn { display: inline-block; flex-shrink: 0; padding: 11px 15px; font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem; font-weight: 600; letter-spacing: 0.04em; color: rgba(255,255,255,0.5); cursor: pointer; border: none; background: none; border-bottom: 2px solid transparent; white-space: nowrap; transition: color 0.15s; }
+.tab-btn.active { color: #fff; border-bottom-color: #4dc9a0; }
+.tab-btn:hover { color: rgba(255,255,255,0.85); }
+
+/* ── SYNC BADGE ── */
+.sync-status-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #9b9490; flex-shrink: 0; }
+.sync-status-dot.sync-syncing { background: #f59e0b; animation: syncpulse 1.2s infinite; }
+.sync-status-dot.sync-synced  { background: #22c55e; }
+.sync-status-dot.sync-error   { background: #ef4444; }
+.sync-status-dot.sync-offline { background: #9ca3af; }
+@keyframes syncpulse { 0%,100% { opacity:1; } 50% { opacity:0.35; } }
+#sync-badge { margin-left: auto; padding: 0 10px; display: flex; align-items: center; gap: 7px; font-family: 'IBM Plex Mono', monospace; font-size: 0.62rem; color: rgba(255,255,255,0.4); white-space: nowrap; flex-shrink: 0; }
+#sync-badge .sync-group { color: rgba(255,255,255,0.65); font-weight: 600; }
+#sync-badge a { color: rgba(255,255,255,0.28); text-decoration: none; }
+#sync-badge a:hover { color: rgba(255,255,255,0.6); }
+
+/* ── MOBILE ── */
+@media (max-width: 768px) {
+  .cover-page { padding: 24px 18px 20px; }
+  .cover-title { font-size: 1.9rem; }
+  .cover-subtitle { font-size: 0.88rem; margin-bottom: 16px; }
+  .cover-content { grid-template-columns: 1fr; gap: 24px; }
+  .process-section { padding: 20px 14px 28px; }
+  .step-info-grid { grid-template-columns: 1fr 1fr; }
+  .data-entry-fields { flex-direction: column; }
+  .data-entry-field { width: 100%; }
+}
+.mobile-toc { display: none; background: var(--text); color: white; padding: 16px 18px; }
+.mobile-toc summary { font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; color: rgba(255,255,255,0.7); }
+.mobile-toc a { display: block; color: rgba(255,255,255,0.65); font-size: 0.82rem; text-decoration: none; padding: 4px 0; margin-top: 6px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+</style>
+</head>
+<body>
+
+<!-- AUTH OVERLAY -->
+<div id="auth-overlay" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(28,24,20,0.82);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:12px;padding:32px 28px;width:340px;max-width:90vw;box-shadow:0 24px 64px rgba(0,0,0,0.32);">
+    <div style="font-family:'IBM Plex Sans Condensed',sans-serif;font-size:1.1rem;font-weight:700;color:#1c1917;margin-bottom:4px;">Sign in to sync progress</div>
+    <div style="font-size:0.82rem;color:#6b6560;margin-bottom:20px;">Use your UCSB TCR credentials. Data saves every 3 minutes and is accessible to instructors.</div>
+    <form onsubmit="handleLogin(event)">
+      <div style="margin-bottom:12px;">
+        <label style="font-size:0.73rem;font-weight:600;display:block;margin-bottom:4px;color:#444;text-transform:uppercase;letter-spacing:0.06em;">UCSB Email</label>
+        <input id="auth-email" type="email" placeholder="netid@ucsb.edu" autocomplete="email" style="width:100%;padding:8px 10px;border:1.5px solid #d0cbc5;border-radius:6px;font-size:0.9rem;font-family:inherit;box-sizing:border-box;" required>
+      </div>
+      <div style="margin-bottom:16px;">
+        <label style="font-size:0.73rem;font-weight:600;display:block;margin-bottom:4px;color:#444;text-transform:uppercase;letter-spacing:0.06em;">Password</label>
+        <input id="auth-password" type="password" autocomplete="current-password" style="width:100%;padding:8px 10px;border:1.5px solid #d0cbc5;border-radius:6px;font-size:0.9rem;font-family:inherit;box-sizing:border-box;" required>
+      </div>
+      <div id="auth-error" style="color:#dc2626;font-size:0.8rem;margin-bottom:10px;min-height:18px;"></div>
+      <button id="auth-btn" type="submit" style="width:100%;padding:10px;background:#1c1917;color:#fff;border:none;border-radius:6px;font-size:0.9rem;font-weight:600;cursor:pointer;font-family:inherit;">Sign In</button>
+    </form>
+    <div style="margin-top:14px;text-align:center;">
+      <a href="#" onclick="hideAuthOverlay();return false;" style="font-size:0.78rem;color:#9b948c;text-decoration:none;">Skip — use offline only</a>
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="lab-name">UCSB ECE Teaching Cleanroom</div>
+    <h1>Mask Writing — DWL200<br>Process Traveler</h1>
+    <div class="rev">REV 1.1</div>
+  </div>
+  <div class="sidebar-progress">
+    <div class="progress-label">Overall Progress</div>
+    <div class="progress-bar-outer">
+      <div class="progress-bar-inner" id="global-progress-bar"></div>
+    </div>
+    <div class="progress-count" id="global-progress-count">0 / 0 steps</div>
+  </div>
+  <nav class="sidebar-nav" id="sidebar-nav"></nav>
+</nav>
+
+<!-- MOBILE TOC -->
+<details class="mobile-toc no-print">
+  <summary>☰ Process Index</summary>
+  <div id="mobile-nav-links"></div>
+</details>
+
+<!-- TAB BAR -->
+<div class="tab-bar no-print" id="tab-bar">
+  <button class="tab-btn active" data-target="cover" onclick="switchTab('cover')">Overview</button>
+  <div id="sync-badge">
+    <span class="sync-status-text"></span>
+    <span class="sync-status-dot"></span>
+    <a href="#" onclick="handleSignOut();return false;" id="signout-link" style="display:none;">Sign out</a>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main class="main-content" id="main-content">
+
+  <!-- COVER -->
+  <section class="cover-page" id="cover">
+    <div class="cover-grid"></div>
+    <div class="cover-content">
+
+      <!-- LEFT -->
+      <div class="cover-left">
+        <div class="cover-eyebrow">CNSI Cleanroom — Litho Bay</div>
+        <h1 class="cover-title">
+          Mask Writing
+          <span>DWL200 Process Traveler</span>
+        </h1>
+        <p class="cover-subtitle">Step-by-step DWL200 laser mask writing traveler for the UCSB ECE Teaching Cleanroom. Covers file prep, exposure, development, chrome etch, and PR strip.</p>
+        <div class="cover-meta">
+          <div class="cover-meta-item">
+            <span class="cover-meta-label">Author</span>
+            <span class="cover-meta-value">Prashant Srinivasan</span>
+          </div>
+          <div class="cover-meta-item">
+            <span class="cover-meta-label">Revision</span>
+            <span class="cover-meta-value" id="cover-version"></span>
+          </div>
+          <div class="cover-meta-item">
+            <span class="cover-meta-label">Processes</span>
+            <span class="cover-meta-value">0 – 4 (5 total)</span>
+          </div>
+          <div class="cover-meta-item">
+            <span class="cover-meta-label">Substrate</span>
+            <span class="cover-meta-value">Nanofilm 3×3 in Sodalime + AZ1518</span>
+          </div>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--software-accent)"></div>Software</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--write-accent)"></div>DWL Write</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--develop-accent)"></div>Develop</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--etch-accent)"></div>Etch</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--clean-accent)"></div>Clean</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--inspect-accent)"></div>Inspect</div>
+        </div>
+        <div class="cover-actions">
+          <a href="https://tcr-reservation.vercel.app/login" class="reservation-btn" target="_blank" rel="noopener">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            Equipment Reservation
+          </a>
+          <button class="start-btn" onclick="switchTab('p0')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+            Start Here — Process 0
+          </button>
+          <div class="qr-block no-print" style="display:flex;">
+            <div id="qr-canvas"></div>
+            <div class="qr-label">Scan to reserve</div>
+          </div>
+        </div>
+        <div class="persistence-note">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Sign in above to sync progress and measurements to the lab database. Offline: saves to this browser only.
+        </div>
+      </div>
+
+      <!-- RIGHT: 2-card cover grid -->
+      <div class="cover-right">
+        <div class="cover-cards" id="cover-cards"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- PROCESS SECTIONS RENDERED BY JS -->
+  <div id="processes-container"></div>
+
+</main>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const PROCESSES = [
+{
+  id: 'p0', num: 0, title: 'Software Processing', type: 'software', rev: 'REV 1.1',
+  groups: [
+    {
+      label: 'Mask File Preparation',
+      steps: [
+        {
+          num: 1, title: 'Create Layout in KLayout', type: 'software',
+          materials: 'KLayout (Computer #1)', params: 'Export as GDSII only',
+          detail: 'Draw your mask layout in KLayout. Ensure all layers are clearly separated before exporting.\n\nExport as GDSII format — the Heidelberg X-Convert software does not recognize OAS files.\n\nUpload the GDSII file to Google Drive or another shared location before heading to CNSI.',
+          callout: { kind: 'note', title: 'File format requirement', text: 'GDSII only. OAS files will not load in X-Convert DWL200.' },
+        },
+        {
+          num: 2, title: 'Load GDSII on Computer #1', type: 'software',
+          tool: 'Computer #1 — KVM input #1',
+          detail: 'Switch to Computer #1 using the KVM switch (select input #1).\nDownload your GDSII file from Google Drive and copy it into the gdsii folder on the local drive.',
+        }
+      ]
+    },
+    {
+      label: 'File Conversion — Computer #2',
+      steps: [
+        {
+          num: 3, title: 'Open X-Convert DWL200', type: 'software',
+          tool: 'Computer #2 — KVM input #2', recipe: 'X-Convert DWL200', params: '4" Plate',
+          detail: 'Switch to Computer #2 using the KVM.\nOpen the X-Convert DWL200 software.\nCreate a new file — give it a descriptive name.\nSet the substrate type to "4\\" Plate".\n\nGo to Source File > Add > GDSII and select your file.\nWhen the popup window appears, click Create, then Create again.',
+        },
+        {
+          num: 4, title: 'Set Exposure Options', type: 'software', params: 'CD Bias: (−300, −300)',
+          detail: 'In the Exposure Options panel, enter a CD Bias of (−300, −300) for both X and Y axes.',
+          dataEntries: [
+            { label: 'CD Bias X', placeholder: '−300 nm' },
+            { label: 'CD Bias Y', placeholder: '−300 nm' },
+          ]
+        },
+        {
+          num: 5, title: 'Set Justification', type: 'software',
+          params: 'Automatic Centering · Mirror enabled',
+          detail: 'In the Justification settings, select "Automatic Centering".\nEnable "Mirror" to flip the pattern to the correct mask polarity.',
+        },
+        {
+          num: 6, title: 'Preview Pattern', type: 'software',
+          params: 'White = Chrome · Black = Clear glass',
+          detail: 'Use HIMT Preview > Fill to preview the pattern.\n  White = Chrome (opaque)\n  Black = Clear (transparent glass)\n\nVerify that the layout and tone are correct before proceeding.',
+        },
+        {
+          num: 7, title: 'Complete Conversion', type: 'software',
+          detail: 'Finish the conversion process.\nClick "Complete Expose Jobs", then Finish.\nClose all X-Convert windows.',
+        }
+      ]
+    }
+  ]
+},
+{
+  id: 'p1', num: 1, title: 'Mask Writing', type: 'write', rev: 'REV 1.1',
+  groups: [
+    {
+      label: 'Load Mask Plate',
+      steps: [
+        {
+          num: 1, title: 'Open Sash', type: 'write', tool: 'Heidelberg DWL200',
+          detail: 'Use the toggle switch located above the paper storage tray on the machine body to open the sash.',
+        },
+        {
+          num: 2, title: 'Load Mask Plate', type: 'write', params: 'Chrome side facing up',
+          detail: 'Place the mask plate inside the tool with the chrome-coated side facing up.\nAlign it roughly to the guide pins and push it flush against them.\nTurn on the vacuum by rotating the knob — you will hear an audible hiss when it engages.\nClose the sash.',
+        },
+        {
+          num: 3, title: 'Configure Stage and Vacuum Zone', type: 'write',
+          params: '3" mask stage · Central vacuum zone only',
+          detail: 'Switch to the 3" mask stage configuration.\nVerify that the vacuum is applied only to the central area of the stage.\nAdjust the white screws to set the vacuum zone boundary as needed.',
+        }
+      ]
+    },
+    {
+      label: 'Configure Exposure Job',
+      steps: [
+        {
+          num: 4, title: 'Initialize System on Computer #1', type: 'write',
+          tool: 'Computer #1 — DWL II HEIDELBERG',
+          detail: 'Switch to Computer #1 using the KVM.\nIn the control panel VBScript Window, press Initialize Stage.\nPress ToCenter — visually confirm that the write nozzle is centered over the mask plate.\nPress FOCUS.',
+        },
+        {
+          num: 5, title: 'Center the Plate', type: 'write', params: 'Coordinates → (0, 0)',
+          detail: 'In the top menu bar, press the |+| button (box with 4 quadrants) to center the plate.\nA dialog will appear — enter coordinates (0, 0) and click OK, then OK again.',
+        },
+        {
+          num: 6, title: 'Load Design File', type: 'write',
+          detail: 'In the Exposure Map tab, right-click on JOB and select "Online".\nSelect the GDSII file you uploaded earlier.\nClick GET DESIGN to load the pattern.',
+        },
+        {
+          num: 7, title: 'Set Focus and Intensity', type: 'write',
+          params: 'Focus = 3 · Intensity = 70 (verify against log)',
+          detail: 'Set Focus and Intensity as shown below.\nAlways cross-check against the calibration log posted at the DWL200 station — values may differ from defaults.',
+          callout: { kind: 'warn', title: 'Check calibration log first', text: 'Do not use these default values without verifying. The most recent calibrated Focus and Intensity are recorded in the logbook at the tool.' },
+          dataEntries: [
+            { label: 'Focus (from log)', placeholder: '3' },
+            { label: 'Intensity (from log)', placeholder: '70' },
+          ]
+        },
+        {
+          num: 8, title: 'Set Field Parameters', type: 'write',
+          params: 'Height = 0 · Width = 0 · Rows = 1 · Columns = 1',
+          detail: 'Set the following values in the Map tab:\n  Height = 0\n  Width = 0\n  Rows = 1\n  Columns = 1',
+        },
+        {
+          num: 9, title: 'Configure Auto Unload', type: 'write',
+          detail: 'Select "Auto Unload" so the mask is released automatically when writing completes.\nIf this is the last mask of the session, also select "Laser Shutdown".',
+        }
+      ]
+    },
+    {
+      label: 'Expose',
+      steps: [
+        {
+          num: 10, title: 'Start Exposure', type: 'write',
+          params: 'Typical write time: 20–40 min',
+          detail: 'Press Expose and wait for the writing process to complete.\nWrite time is typically 20–40 minutes depending on pattern density.',
+          callout: { kind: 'danger', title: 'DO = −1 required before exposing', text: 'Confirm that DO = −1 before pressing Expose. If this value is incorrect, the laser shutter will remain closed and no exposure will occur — you will need to restart the job.' },
+          timer: 1800,
+          dataEntries: [
+            { label: 'Write start time', placeholder: 'HH:MM' },
+            { label: 'Write end time',   placeholder: 'HH:MM' },
+          ]
+        }
+      ]
+    }
+  ]
+},
+{
+  id: 'p2', num: 2, title: 'Develop', type: 'develop', rev: 'REV 1.1',
+  groups: [
+    {
+      label: 'Development',
+      steps: [
+        {
+          num: 1, title: 'Develop — AZ 400K (1:4)', type: 'develop',
+          materials: 'AZ 400K · 1:4 dilution in DI water', tool: 'Development bench', params: '65 seconds',
+          detail: 'Hold the mask plate with tongs in an evaporating dish.\nPour enough developer to fully submerge the mask.\nStart the timer and agitate gently by hand throughout.\n\nAt 65 s, remove and rinse in DI water in a second dish.\nFollow with a thorough rinse under the tap — the on/off push valve is located overhead.\nBlow dry with N₂.',
+          timer: 65,
+        }
+      ]
+    },
+    {
+      label: 'Inspection',
+      steps: [
+        {
+          num: 2, title: 'Inspect Under Microscope', type: 'inspect',
+          materials: 'Leica microscope', tool: 'Microscope bench',
+          detail: 'Inspect the developed pattern carefully under the Leica microscope.\nCapture as many images as possible — pay close attention to diffraction fringes at feature edges, which indicate good resolution and correct development.\nVerify that critical features are fully resolved and free of resist residue.',
+          dataEntries: [
+            { label: 'Inspection notes', placeholder: 'Feature quality, defects, diffraction effects...' },
+          ]
+        }
+      ]
+    }
+  ]
+},
+{
+  id: 'p3', num: 3, title: 'Chrome Etch', type: 'etch', rev: 'REV 1.1',
+  groups: [
+    {
+      label: 'Pre-Etch Descum',
+      steps: [
+        {
+          num: 1, title: 'Plasma Descum', type: 'clean',
+          materials: 'YES Asher', params: '60 s · Low power (gentle mode)',
+          detail: 'Load the mask into the YES Asher.\nRun a 60-second gentle-mode plasma descum at low power to remove residual organics without damaging the resist.\nRefer to the SOP posted at the asher.',
+          timer: 60,
+        }
+      ]
+    },
+    {
+      label: 'Chrome Etch',
+      steps: [
+        {
+          num: 2, title: 'Etch Chrome Layer', type: 'etch',
+          materials: 'Chrome etchant', tool: 'Corrosives bay', params: '75 seconds',
+          detail: 'Place the mask in the chrome etchant and agitate continuously.\nAt 75 s, remove and rinse thoroughly under DI water.\nThe etched areas should appear clear and transparent.',
+          callout: { kind: 'danger', title: 'PPE required', text: 'Chrome etchant is corrosive. Wear chemical splash goggles, a lab coat, and nitrile gloves at all times. Work only in the designated corrosives bay.' },
+          timer: 75,
+          dataEntries: [
+            { label: 'Etch start time',       placeholder: 'HH:MM' },
+            { label: 'Actual etch duration',  placeholder: '__ s' },
+          ]
+        }
+      ]
+    },
+    {
+      label: 'Post-Etch Inspection',
+      steps: [
+        {
+          num: 3, title: 'Inspect Under Microscope', type: 'inspect',
+          tool: 'Leica Microscope · Microscope bench',
+          detail: 'Inspect the mask for etch defects:\n  • Pinholes in the chrome field\n  • Over-etch (feature widening)\n  • Undercutting at feature edges\n  • Residual chrome in cleared areas\n\nSave all microscope images.',
+          dataEntries: [
+            { label: 'Inspection notes', placeholder: 'Etch quality, defects observed...' },
+          ]
+        }
+      ]
+    }
+  ]
+},
+{
+  id: 'p4', num: 4, title: 'PR Strip', type: 'clean', rev: 'REV 1.1',
+  groups: [
+    {
+      label: 'Solvent Strip',
+      steps: [
+        {
+          num: 1, title: 'Acetone Sonication', type: 'clean',
+          materials: 'Acetone', tool: 'Solvent bench', params: '10 minutes',
+          detail: 'Sonicate the mask plate in acetone for 10 minutes to dissolve and lift off the photoresist.',
+          timer: 600,
+        },
+        {
+          num: 2, title: 'IPA Rinse', type: 'clean',
+          materials: 'Isopropanol (IPA)', tool: 'Solvent bench', params: '3 minutes',
+          detail: 'Sonicate in IPA for 3 minutes to remove acetone residue.',
+          timer: 180,
+        },
+        {
+          num: 3, title: 'DI Water Rinse and Dry', type: 'clean',
+          detail: 'Rinse in DI water to remove IPA.\nBlow dry thoroughly with N₂.',
+        }
+      ]
+    },
+    {
+      label: 'Deep Clean',
+      steps: [
+        {
+          num: 4, title: 'Nanostrip Immersion', type: 'clean',
+          materials: 'Nanostrip', tool: 'Corrosives bench', params: '30 min immersion · 3 min DI rinse',
+          detail: 'Immerse the mask in Nanostrip for 30 minutes to remove all organic residues.\nRinse in DI water for at least 3 minutes.\nBlow dry with N₂.\n\nAlternative: Piranha clean in the TCR (15 minutes) is equally effective.',
+          callout: { kind: 'warn', title: 'Strong oxidizer', text: 'Nanostrip is a strong oxidizer. Wear full PPE and work in the corrosives bench. Piranha (TCR, 15 min) is an acceptable substitute.' },
+          timer: 1800,
+        }
+      ]
+    },
+    {
+      label: 'Final Inspection',
+      steps: [
+        {
+          num: 5, title: 'Final Microscope Inspection', type: 'inspect',
+          tool: 'Leica Microscope · Microscope bench',
+          detail: 'Perform a final inspection of the completed mask plate.\nLook for:\n  • Residual photoresist (organic discoloration)\n  • Chrome residue in cleared areas\n  • Physical defects or scratches\n\nDocument with images. The mask is complete when it passes inspection.',
+          dataEntries: [
+            { label: 'Final inspection notes', placeholder: 'Overall quality, pass / fail...' },
+          ]
+        }
+      ]
+    }
+  ]
+}
+];
+
+// ============================================================
+// TYPE METADATA
+// ============================================================
+const TYPE_META = {
+  software: { label: 'Software',          color: 'var(--software-accent)' },
+  write:    { label: 'DWL Write',         color: 'var(--write-accent)' },
+  develop:  { label: 'Develop',           color: 'var(--develop-accent)' },
+  etch:     { label: 'Etch',             color: 'var(--etch-accent)' },
+  clean:    { label: 'Clean',             color: 'var(--clean-accent)' },
+  inspect:  { label: 'Inspect',           color: 'var(--inspect-accent)' },
+};
+
+const PROCESS_TYPE_LABELS = {
+  software: 'Software Processing',
+  write:    'DWL200 Mask Writing',
+  develop:  'Development',
+  etch:     'Chrome Etch',
+  clean:    'PR Strip & Clean',
+  inspect:  'Inspection',
+};
+
+// ============================================================
+// RENDER
+// ============================================================
+let timerState = {};
+let stepCounter = 0;
+
+function formatTimer(seconds) {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+function buildTimer(stepId, seconds) {
+  const id = `timer-${stepId}`;
+  return `
+    <div class="step-timer">
+      <span class="timer-display" id="${id}-display">${formatTimer(seconds)}</span>
+      <button class="timer-btn start" onclick="startTimer('${id}', ${seconds})">▶ Start</button>
+      <button class="timer-btn pause" onclick="pauseTimer('${id}')">⏸ Pause</button>
+      <button class="timer-btn reset" onclick="resetTimer('${id}', ${seconds})">↺ Reset</button>
+    </div>`;
+}
+
+function startTimer(id, totalSec) {
+  if (timerState[id] && timerState[id].running) return;
+  if (!timerState[id]) timerState[id] = { remaining: totalSec, running: false };
+  timerState[id].running = true;
+  const display = document.getElementById(id + '-display');
+  display.classList.add('running'); display.classList.remove('done');
+  timerState[id].interval = setInterval(() => {
+    timerState[id].remaining--;
+    display.textContent = formatTimer(timerState[id].remaining);
+    if (timerState[id].remaining <= 0) {
+      clearInterval(timerState[id].interval); timerState[id].running = false;
+      display.classList.remove('running'); display.classList.add('done');
+      display.textContent = 'DONE';
+    }
+  }, 1000);
+}
+
+function pauseTimer(id) {
+  if (!timerState[id]) return;
+  clearInterval(timerState[id].interval); timerState[id].running = false;
+  const display = document.getElementById(id + '-display');
+  display.classList.remove('running');
+}
+
+function resetTimer(id, totalSec) {
+  if (timerState[id]) clearInterval(timerState[id].interval);
+  timerState[id] = { remaining: totalSec, running: false };
+  const display = document.getElementById(id + '-display');
+  if (display) { display.textContent = formatTimer(totalSec); display.classList.remove('running', 'done'); }
+}
+
+function renderStep(step, processType, processId) {
+  stepCounter++;
+  const sid = `step-${processId}-${stepCounter}`;
+  const typeInfo = TYPE_META[step.type] || TYPE_META[processType] || TYPE_META.software;
+  const isOptional = step.optional;
+  const isCritical = step.critical;
+
+  let badges = '';
+  if (isOptional) badges += `<span class="badge badge-optional">Optional</span>`;
+  if (isCritical) badges += `<span class="badge badge-critical">⚠ Critical</span>`;
+
+  const hasBody = step.materials || step.tool || step.recipe || step.detail || step.timer || (step.dataEntries && step.dataEntries.length);
+  const expandIcon = hasBody ? `<span class="step-expand-icon">▾</span>` : '';
+  const numDisplay = step.num != null ? step.num : '·';
+
+  let bodyHTML = '';
+  if (hasBody) {
+    bodyHTML += `<div class="step-body">`;
+    const chips = [];
+    if (step.materials) chips.push({ label: 'Materials', value: step.materials });
+    if (step.tool) chips.push({ label: 'Tool / Bench', value: step.tool });
+    if (step.recipe) chips.push({ label: 'Recipe / Program', value: step.recipe });
+    if (step.params) chips.push({ label: 'Parameters', value: step.params });
+    if (chips.length) {
+      bodyHTML += `<div class="step-info-grid">`;
+      chips.forEach(c => { bodyHTML += `<div class="info-chip"><div class="info-chip-label">${c.label}</div><div class="info-chip-value">${c.value}</div></div>`; });
+      bodyHTML += `</div>`;
+    }
+    if (step.detail) {
+      const lines = step.detail.split('\n').map(l => l.trim()).filter(l => l.length);
+      if (lines.length > 1) {
+        bodyHTML += `<ul class="step-detail-list">${lines.map(l => `<li>${l}</li>`).join('')}</ul>`;
+      } else {
+        bodyHTML += `<div class="step-detail-text">${step.detail}</div>`;
+      }
+    }
+    if (step.callout) {
+      const c = step.callout;
+      const icons = { warn: '⚠️', danger: '🛑', note: 'ℹ️' };
+      bodyHTML += `<div class="callout-box ${c.kind}">
+        <span class="callout-box-icon">${icons[c.kind] || '⚠️'}</span>
+        <div class="callout-box-body"><div class="callout-box-title">${c.title}</div>${c.text}</div>
+      </div>`;
+    }
+    if (step.timer) bodyHTML += buildTimer(sid, step.timer);
+    if (step.dataEntries && step.dataEntries.length) {
+      bodyHTML += `<div class="data-entry-group"><div class="data-entry-label">Data Entry</div><div class="data-entry-fields">`;
+      step.dataEntries.forEach((de, di) => {
+        bodyHTML += `<input class="data-entry-field" type="text" placeholder="${de.placeholder||''}" title="${de.label}" aria-label="${de.label}" data-persist="${sid}-de-${di}" oninput="saveField(this)">`;
+      });
+      bodyHTML += `</div></div>`;
+    }
+    bodyHTML += `</div>`;
+  }
+
+  return `
+    <div class="step-card ptype-${step.type || processType}${isOptional ? ' optional' : ''}" id="${sid}">
+      <div class="step-main">
+        <div class="step-type-bar"></div>
+        <div class="step-checkbox-wrap">
+          <input type="checkbox" class="step-checkbox" data-process="${processId}" onchange="onCheck(this, '${sid}')">
+        </div>
+        <div class="step-num">${numDisplay}</div>
+        <div class="step-content-wrap">
+          ${hasBody ? `<details class="step-details"><summary class="step-summary">
+            <div class="step-title-wrap"><div class="step-title">${step.title}</div></div>
+            ${badges ? `<div class="step-badges">${badges}</div>` : ''}
+            ${expandIcon}
+          </summary>${bodyHTML}</details>`
+          : `<div class="step-summary" style="cursor:default">
+            <div class="step-title-wrap"><div class="step-title">${step.title}</div></div>
+            ${badges ? `<div class="step-badges">${badges}</div>` : ''}
+          </div>`}
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderProcess(proc) {
+  const typeLabel = PROCESS_TYPE_LABELS[proc.type] || proc.type;
+  let html = `
+    <section class="process-section ptype-${proc.type}" id="${proc.id}">
+      <div class="process-header">
+        <div class="process-number">Process ${proc.num}</div>
+        <div class="process-title-group">
+          <div class="process-title">${proc.title}</div>
+          <div class="process-meta"><span>${typeLabel}</span><span>${proc.rev}</span></div>
+        </div>
+        <div class="process-completion">
+          <div class="mini-progress"><div class="mini-bar" id="mini-bar-${proc.id}"></div></div>
+          <div class="mini-count" id="mini-count-${proc.id}">0 / 0</div>
+        </div>
+      </div>`;
+
+  proc.groups.forEach(group => {
+    html += `<div class="step-group"><div class="step-group-label">${group.label}</div>`;
+    group.steps.forEach(step => { html += renderStep(step, proc.type, proc.id); });
+    html += `</div>`;
+  });
+
+  html += `
+      <div class="process-notes">
+        <div class="notes-label">Session Notes / Observations / Preliminary Results</div>
+        <textarea class="notes-textarea" placeholder="Record observations, measurements, or anything unusual..." data-persist="notes-${proc.id}" oninput="saveField(this)"></textarea>
+      </div>
+    </section>`;
+
+  return html;
+}
+
+function buildSidebar() {
+  const nav = document.getElementById('sidebar-nav');
+  const mobileLinks = document.getElementById('mobile-nav-links');
+  const typeColor = {
+    software: 'var(--software-accent)', write: 'var(--write-accent)',
+    develop: 'var(--develop-accent)', etch: 'var(--etch-accent)',
+    clean: 'var(--clean-accent)', inspect: 'var(--inspect-accent)',
+  };
+  let html = '';
+  PROCESSES.forEach(p => {
+    const col = typeColor[p.type] || '#888';
+    html += `<a class="nav-item" href="#${p.id}" id="nav-${p.id}">
+      <div class="nav-dot" style="background:${col}"></div>
+      <div class="nav-check"></div>
+      <span>${p.num}. ${p.title}</span>
+    </a>`;
+    if (mobileLinks) mobileLinks.innerHTML += `<a href="#${p.id}">${p.num}. ${p.title}</a>`;
+  });
+  nav.innerHTML = html;
+}
+
+function buildCoverCards() {
+  const CT = {
+    software: { label: 'Software',  accent: '#5888e8', bg: 'rgba(58,95,160,0.14)',   border: 'rgba(58,95,160,0.28)'   },
+    write:    { label: 'DWL Write', accent: '#a870f0', bg: 'rgba(109,58,173,0.14)',  border: 'rgba(109,58,173,0.28)'  },
+    develop:  { label: 'Develop',   accent: '#28b878', bg: 'rgba(26,122,78,0.14)',   border: 'rgba(26,122,78,0.28)'   },
+    etch:     { label: 'Etch',      accent: '#e07a20', bg: 'rgba(196,122,26,0.14)',  border: 'rgba(196,122,26,0.28)'  },
+    clean:    { label: 'Clean',     accent: '#28b4c8', bg: 'rgba(26,122,138,0.14)',  border: 'rgba(26,122,138,0.28)'  },
+    inspect:  { label: 'Inspect',   accent: '#5888e8', bg: 'rgba(30,79,160,0.14)',   border: 'rgba(30,79,160,0.28)'   },
+  };
+  let flowHtml = '';
+  PROCESSES.forEach((p, i) => {
+    const t = CT[p.type] || CT.software;
+    if (i > 0) flowHtml += `<div class="cflow-connector"></div>`;
+    flowHtml += `<a class="cflow-item" href="#${p.id}" style="background:${t.bg};border-color:${t.border}">
+      <span class="cflow-num">P${p.num}</span>
+      <span class="cflow-dot" style="background:${t.accent}"></span>
+      <span class="cflow-name">${p.title}</span>
+      <span class="cflow-tag" style="background:${t.bg};color:${t.accent}">${t.label}</span>
+    </a>`;
+  });
+  const equipHtml = `
+    <div class="cequip-item"><div class="cequip-icon">💻</div>
+      <div><div class="cequip-label">DWL200 System</div><div class="cequip-spec">Heidelberg · CNSI cleanroom · 0.8 μm resolution</div></div></div>
+    <div class="cequip-item"><div class="cequip-icon">🪟</div>
+      <div><div class="cequip-label">Mask Plate</div><div class="cequip-spec">Nanofilm 3×3 in Sodalime + AZ1518 PR</div></div></div>
+    <div class="cequip-item"><div class="cequip-icon">⚗️</div>
+      <div><div class="cequip-label">Developer — AZ 400K (1:4)</div><div class="cequip-spec">65 s · Development bench · agitate by hand</div></div></div>
+    <div class="cequip-item"><div class="cequip-icon">⚠️</div>
+      <div><div class="cequip-label">Chrome Etchant</div><div class="cequip-spec">75 s · Corrosives bay · full PPE required</div></div></div>
+    <div class="cequip-item"><div class="cequip-icon">🧹</div>
+      <div><div class="cequip-label">Solvents — Acetone · IPA · Nanostrip</div><div class="cequip-spec">Solvent bench · ultrasonic bath</div></div></div>
+    <div class="cequip-item"><div class="cequip-icon">🔬</div>
+      <div><div class="cequip-label">Leica Microscope</div><div class="cequip-spec">Inspect after every process stage</div></div></div>`;
+  document.getElementById('cover-cards').innerHTML = `
+    <div class="cover-card">
+      <div class="cover-card-title">Process Flow</div>
+      <div class="cflow-list">${flowHtml}</div>
+    </div>
+    <div class="cover-card">
+      <div class="cover-card-title">Key Equipment</div>
+      <div class="cequip-list">${equipHtml}</div>
+    </div>`;
+}
+
+function buildTabs() {
+  const tabBar = document.getElementById('tab-bar');
+  if (!tabBar) return;
+  PROCESSES.forEach(p => {
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn';
+    const words = p.title.split(' ');
+    btn.textContent = `${p.num}. ${words.slice(0, 2).join(' ')}`;
+    btn.dataset.target = p.id;
+    btn.setAttribute('onclick', `switchTab('${p.id}')`);
+    tabBar.appendChild(btn);
+  });
+}
+
+function renderAll() {
+  stepCounter = 0;
+  const container = document.getElementById('processes-container');
+  container.innerHTML = PROCESSES.map(p => renderProcess(p)).join('');
+  buildCoverCards();
+  buildSidebar();
+  buildTabs();
+  updateProgress();
+  restoreFields();
+  initTabMode();
+}
+
+// ============================================================
+// TAB NAVIGATION
+// ============================================================
+function switchTab(targetId) {
+  const cover = document.querySelector('.cover-page');
+  const sections = document.querySelectorAll('.process-section');
+  const tabs = document.querySelectorAll('.tab-btn');
+  if (targetId === 'cover') {
+    if (cover) cover.style.display = '';
+    sections.forEach(s => s.style.display = 'none');
+  } else {
+    if (cover) cover.style.display = 'none';
+    sections.forEach(s => { s.style.display = s.id === targetId ? '' : 'none'; });
+  }
+  tabs.forEach(t => t.classList.toggle('active', t.dataset.target === targetId));
+  const activeBtn = document.querySelector(`.tab-btn[data-target="${targetId}"]`);
+  if (activeBtn) activeBtn.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+  window.scrollTo(0, 0);
+}
+
+function initTabMode() {
+  document.querySelectorAll('.process-section').forEach(s => s.style.display = 'none');
+  const overviewBtn = document.querySelector('.tab-btn[data-target="cover"]');
+  if (overviewBtn) overviewBtn.classList.add('active');
+}
+
+// ============================================================
+// CHECKBOX + PROGRESS
+// ============================================================
+function onCheck(cb, sid) {
+  const card = document.getElementById(sid);
+  if (cb.checked) { card.classList.add('completed'); } else { card.classList.remove('completed'); }
+  updateProgress();
+  saveCheckbox(sid, cb.checked);
+}
+
+function updateProgress() {
+  const allCBs = document.querySelectorAll('.step-checkbox');
+  const checkedCBs = document.querySelectorAll('.step-checkbox:checked');
+  const total = allCBs.length;
+  const done = checkedCBs.length;
+  const pct = total ? (done / total * 100) : 0;
+  document.getElementById('global-progress-bar').style.width = pct + '%';
+  document.getElementById('global-progress-count').textContent = `${done} / ${total} steps`;
+  PROCESSES.forEach(p => {
+    const pCBs = document.querySelectorAll(`[data-process="${p.id}"]`);
+    const pDone = document.querySelectorAll(`[data-process="${p.id}"]:checked`).length;
+    const pTotal = pCBs.length;
+    const pPct = pTotal ? (pDone / pTotal * 100) : 0;
+    const bar = document.getElementById(`mini-bar-${p.id}`);
+    const count = document.getElementById(`mini-count-${p.id}`);
+    if (bar) bar.style.width = pPct + '%';
+    if (count) count.textContent = `${pDone} / ${pTotal}`;
+    const navItem = document.getElementById(`nav-${p.id}`);
+    if (navItem) {
+      if (pTotal > 0 && pDone === pTotal) { navItem.classList.add('completed'); }
+      else { navItem.classList.remove('completed'); }
+    }
+  });
+}
+
+// ============================================================
+// LOCALSTORAGE
+// ============================================================
+function saveCheckbox(sid, checked) {
+  try { localStorage.setItem('mw-cb-' + sid, checked ? '1' : '0'); } catch(e) {}
+}
+
+function saveField(el) {
+  const key = el.getAttribute('data-persist');
+  if (!key) return;
+  try { localStorage.setItem('mw-field-' + key, el.value); } catch(e) {}
+}
+
+function restoreFields() {
+  try {
+    document.querySelectorAll('.step-checkbox').forEach(cb => {
+      const card = cb.closest('.step-card');
+      const sid = card ? card.id : null;
+      if (sid) {
+        const saved = localStorage.getItem('mw-cb-' + sid);
+        if (saved === '1') { cb.checked = true; card.classList.add('completed'); }
+      }
+    });
+    document.querySelectorAll('[data-persist]').forEach(el => {
+      const key = el.getAttribute('data-persist');
+      const saved = localStorage.getItem('mw-field-' + key);
+      if (saved !== null) el.value = saved;
+    });
+  } catch(e) {}
+  updateProgress();
+}
+
+// ============================================================
+// INTERSECTION OBSERVER
+// ============================================================
+function setupObserver() {
+  const sections = document.querySelectorAll('.process-section');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        const navItem = document.getElementById('nav-' + entry.target.id);
+        if (navItem) navItem.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -60% 0px' });
+  sections.forEach(s => observer.observe(s));
+}
+
+// ============================================================
+// SUPABASE INTEGRATION
+// ============================================================
+const SUPABASE_URL      = 'https://qjnghwwddlktipwtievy.supabase.co';
+const SUPABASE_KEY      = 'sb_publishable_zZ0wW_3zUr_UvoeZBgvXjw_KT8-Xtxw';
+const TRAVELER_SLUG     = 'mask_writing';
+const TRAVELER_VERSION  = '1.1.0';
+
+let _sb = null, _session = null, _runId = null, _syncTimer = null;
+
+function getSB() {
+  if (!_sb && window.supabase) {
+    _sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    _sb.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN' && !_session) onSignedIn(session);
+      if (event === 'SIGNED_OUT') { _session = null; _runId = null; updateAuthBadge(null); }
+    });
+  }
+  return _sb;
+}
+
+async function initSupabase() {
+  const sb = getSB();
+  if (!sb) return;
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) { await onSignedIn(session); } else { showAuthOverlay(); }
+}
+
+async function onSignedIn(session) {
+  _session = session;
+  hideAuthOverlay();
+  updateAuthBadge(session.user);
+  setSyncStatus('syncing');
+  try {
+    const { data, error } = await getSB().rpc('get_or_create_traveler_run', {
+      p_slug: TRAVELER_SLUG, p_user_id: session.user.id
+    });
+    if (error) throw error;
+    _runId = data.run_id;
+    await restoreFromDB();
+    startSyncTimer();
+    setSyncStatus('synced');
+  } catch (e) {
+    console.warn('Traveler run init failed:', e);
+    setSyncStatus('error');
+  }
+}
+
+async function syncToSupabase() {
+  if (!_runId || !_session) return;
+  setSyncStatus('syncing');
+  const sb = getSB();
+  const completions = [];
+  document.querySelectorAll('.step-checkbox:checked').forEach(cb => {
+    const card = cb.closest('.step-card');
+    if (!card) return;
+    const titleEl = card.querySelector('.step-title');
+    completions.push({
+      run_id: _runId, step_key: card.id,
+      step_title: titleEl ? titleEl.textContent.trim() : card.id,
+      process_num: cb.dataset.process || null,
+      checked_at: new Date().toISOString()
+    });
+  });
+  const measurements = [];
+  document.querySelectorAll('[data-metric-tag]').forEach(el => {
+    const val = (el.value || '').trim();
+    if (!val) return;
+    const tag  = el.getAttribute('data-metric-tag');
+    const unit = el.getAttribute('data-unit') || null;
+    const num  = parseFloat(val.replace(/[^0-9.\-]/g, ''));
+    const card = el.closest('.step-card');
+    measurements.push({ run_id: _runId, step_key: card ? card.id : null, metric_tag: tag, raw_value: val, numeric_value: isNaN(num) ? null : num, unit });
+  });
+  try {
+    if (completions.length) {
+      const { error } = await sb.from('traveler_step_completions').upsert(completions, { onConflict: 'run_id,step_key' });
+      if (error) throw error;
+    }
+    if (measurements.length) {
+      const { error } = await sb.from('traveler_measurements').upsert(measurements, { onConflict: 'run_id,step_key,metric_tag' });
+      if (error) throw error;
+    }
+    setSyncStatus('synced');
+  } catch (e) {
+    console.warn('Sync failed:', e);
+    setSyncStatus('error');
+  }
+}
+
+async function restoreFromDB() {
+  if (!_runId) return;
+  const sb = getSB();
+  try {
+    const [{ data: comps }, { data: meas }] = await Promise.all([
+      sb.from('traveler_step_completions').select('step_key').eq('run_id', _runId),
+      sb.from('traveler_measurements').select('step_key,metric_tag,raw_value').eq('run_id', _runId)
+    ]);
+    if (comps) {
+      const keys = new Set(comps.map(c => c.step_key));
+      document.querySelectorAll('.step-checkbox').forEach(cb => {
+        const card = cb.closest('.step-card');
+        if (card && keys.has(card.id) && !cb.checked) { cb.checked = true; card.classList.add('completed'); }
+      });
+    }
+    if (meas) {
+      meas.forEach(m => {
+        if (!m.step_key) return;
+        const card = document.getElementById(m.step_key);
+        if (!card) return;
+        card.querySelectorAll('[data-metric-tag]').forEach(el => {
+          if (el.getAttribute('data-metric-tag') === m.metric_tag && !el.value) { el.value = m.raw_value; saveField(el); }
+        });
+      });
+    }
+    updateProgress();
+  } catch (e) {
+    console.warn('restoreFromDB failed:', e);
+  }
+}
+
+function startSyncTimer() {
+  if (_syncTimer) clearInterval(_syncTimer);
+  _syncTimer = setInterval(syncToSupabase, 3 * 60 * 1000);
+}
+
+function showAuthOverlay() {
+  const el = document.getElementById('auth-overlay');
+  if (el) el.style.display = 'flex';
+}
+
+function hideAuthOverlay() {
+  const el = document.getElementById('auth-overlay');
+  if (el) el.style.display = 'none';
+}
+
+function updateAuthBadge(user) {
+  const badge = document.getElementById('sync-badge');
+  if (!badge) return;
+  const textEl = badge.querySelector('.sync-status-text');
+  const signoutLink = document.getElementById('signout-link');
+  if (user) {
+    if (textEl) textEl.textContent = user.email ? user.email.split('@')[0] : 'Signed in';
+    if (signoutLink) signoutLink.style.display = '';
+  } else {
+    if (textEl) textEl.textContent = 'Not signed in';
+    if (signoutLink) signoutLink.style.display = 'none';
+    setSyncStatus('offline');
+  }
+}
+
+function setSyncStatus(state) {
+  const dot = document.querySelector('.sync-status-dot');
+  if (!dot) return;
+  dot.className = 'sync-status-dot sync-' + state;
+  const labels = { syncing: 'Syncing…', synced: 'Saved to database', error: 'Sync error — will retry', offline: 'Offline only', idle: '' };
+  dot.title = labels[state] || '';
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  const email    = document.getElementById('auth-email').value.trim();
+  const password = document.getElementById('auth-password').value;
+  const errEl    = document.getElementById('auth-error');
+  const btn      = document.getElementById('auth-btn');
+  if (errEl) errEl.textContent = '';
+  if (btn) btn.textContent = 'Signing in…';
+  try {
+    const { data, error } = await getSB().auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    await onSignedIn(data.session);
+  } catch (e) {
+    if (errEl) errEl.textContent = e.message || 'Sign-in failed.';
+    if (btn) btn.textContent = 'Sign In';
+  }
+}
+
+async function handleSignOut() {
+  if (_syncTimer) clearInterval(_syncTimer);
+  if (getSB()) await getSB().auth.signOut();
+  _session = null; _runId = null;
+  updateAuthBadge(null);
+  showAuthOverlay();
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('cover-version').textContent = TRAVELER_VERSION;
+  renderAll();
+  setupObserver();
+  if (typeof QRCode !== 'undefined') {
+    new QRCode(document.getElementById('qr-canvas'), {
+      text: 'https://tcr-reservation.vercel.app/login',
+      width: 72, height: 72,
+      colorDark: '#1a1814', colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  }
+  initSupabase();
+});
+
+window.addEventListener('beforeunload', syncToSupabase);
+</script>
+</body>
+</html>
